@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cine-Search Pro</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="style.css">
+<script src="/script.js"></script>
+</head>
+
+<body>
+
+<div id="app" data-loading="false">
+
+  <header>
+    <h1>Cine-Search Pro</h1>
+
+    <div class="search-wrap">
+      <input id="search" type="text" placeholder="Search movies..." autocomplete="off">
+      <div class="spinner"></div>
+    </div>
+  </header>
+
+  <div class="layout">
+
+    <aside class="sidebar">
+
+      <p class="results-title">Results</p>
+
+      <!-- TEMPLATE (REQUIRED) -->
+      <template id="movieTemplate">
+        <li class="movie-item" tabindex="0">
+          <h4 class="title"></h4>
+        </li>
+      </template>
+
+      <ul id="results"></ul>
+
+      <div class="keyboard-hint">
+        <span>↑ ↓ navigate</span>
+        <span>Enter select</span>
+      </div>
+
+    </aside>
+
+    <main class="detail">
+      <div class="empty-state">
+        <p>Select a movie</p>
+      </div>
+    </main>
+
+  </div>
+
+</div>
+
+</body>
+</html>

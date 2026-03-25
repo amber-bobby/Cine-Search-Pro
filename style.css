@@ -1,0 +1,148 @@
+
+:root {
+  --primary: #001524;
+  --secondary: #ffc300;
+  --light: #fefefe;
+}
+
+/* Reset */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Base */
+body {
+  font-family: 'Open Sans', sans-serif;
+  background: var(--primary);
+  color: var(--light);
+}
+
+/* Header */
+header {
+  padding: 1rem;
+  text-align: center;
+  border-bottom: 2px solid var(--secondary);
+}
+
+header h1 {
+  letter-spacing: 4px;
+  text-transform: uppercase;
+}
+
+/* Search */
+.search-wrap {
+  margin-top: 1rem;
+  position: relative;
+  max-width: 400px;
+  margin-inline: auto;
+}
+
+#search {
+  width: 100%;
+  padding: 0.6rem 1rem;
+  border-radius: 1rem;
+  border: 1px solid var(--secondary);
+  background: var(--primary);
+  color: var(--light);
+  outline: none;
+}
+
+/* Spinner */
+.spinner {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  border: 3px solid var(--secondary);
+  border-top: 3px solid transparent;
+  border-radius: 50%;
+  display: none;
+  animation: spin 1s linear infinite;
+}
+
+#app[data-loading="true"] .spinner {
+  display: block;
+}
+
+@keyframes spin {
+  to { transform: translateY(-50%) rotate(360deg); }
+}
+
+/* Layout */
+.layout {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  height: calc(100vh - 120px);
+}
+
+/* Sidebar */
+.sidebar {
+  border-right: 1px solid rgba(255,255,255,0.1);
+  overflow-y: auto;
+}
+
+.results-title {
+  padding: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--secondary);
+}
+
+/* Results */
+#results {
+  list-style: none;
+}
+
+/* Movie item */
+.movie-item {
+  padding: 1rem;
+  cursor: pointer;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  transition: 0.2s;
+}
+
+.movie-item:hover {
+  background: rgba(255,195,0,0.1);
+}
+
+.movie-item.active {
+  background: rgba(255,195,0,0.2);
+  outline: 2px solid var(--secondary);
+}
+
+.movie-item h4 {
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+/* Highlight */
+.highlight {
+  background: var(--secondary);
+  color: var(--primary);
+  padding: 0 3px;
+  border-radius: 3px;
+}
+
+/* Detail panel */
+.detail {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.empty-state {
+  color: rgba(255,255,255,0.4);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+/* Keyboard hint */
+.keyboard-hint {
+  padding: 1rem;
+  font-size: 0.8rem;
+  color: rgba(255,255,255,0.4);
+}
