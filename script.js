@@ -1,27 +1,16 @@
 
-//  CMPS2212 GUI Programming - Test #1
+//  CMPS2212 - GUI Programming - Test #1
 const API_KEY  = '10df6566a98d7c86473b2d3523ecd314';         
 const BASE_URL = 'https://api.themoviedb.org/3';
 
-// =============================================================
-//  State — all mutable state lives here, in one place
-// =============================================================
-const cache   = new Map();   // query string → results array
+const cache   = new Map();   // query string
 let debounceTimer = null;    // setTimeout handle
 let abortCtrl     = null;    // current AbortController
 let activeIndex   = -1;      // keyboard-highlighted index
 let currentQuery  = '';      // last executed query
 
-// =============================================================
-//  DOM refs — populated in DOMContentLoaded
-// =============================================================
 let app, input, resultList, template, detail;
 
-// =============================================================
-//  Debounce — manual, no libraries
-//  Clears the previous timer on every keystroke; only fires
-//  the search after 300ms of silence.
-// =============================================================
 function debounce(query) {
   clearTimeout(debounceTimer);
   debounceTimer = setTimeout(() => {
@@ -29,26 +18,18 @@ function debounce(query) {
   }, 300);
 }
 
-// =============================================================
-//  Core search
-//  1. Returns immediately on empty / cached queries.
-//  2. Cancels any in-flight request via AbortController.
-//  3. Stores results in the Map cache.
-// =============================================================
 async function search(query) {
   if (!query) {
     clearResults();
     return;
   }
 
-  // Cache hit — zero network requests
   if (cache.has(query)) {
     currentQuery = query;
     render(cache.get(query), query);
     return;
   }
 
-  // Cancel the previous in-flight request (AbortController pattern)
   if (abortCtrl) {
     abortCtrl.abort();
   }
@@ -65,13 +46,11 @@ async function search(query) {
     const data    = await res.json();
     const results = data.results ?? [];
 
-    // Store in cache
     cache.set(query, results);
     currentQuery = query;
     render(results, query);
 
   } catch (err) {
-    // AbortError is expected — not a real error, just a cancelled request
     if (err.name !== 'AbortError') {
       showError('Search failed. Please try again.');
       console.error('Search error:', err);
@@ -83,10 +62,6 @@ async function search(query) {
   }
 }
 
-// =============================================================
-//  Render results — DocumentFragment + <template> pattern
-//  ONE DOM write at the end; never appends one-by-one.
-// =============================================================
 function render(results, query) {
   resultList.innerHTML = '';
   activeIndex = -1;
@@ -100,14 +75,13 @@ function render(results, query) {
     return;
   }
 
-  const frag = new DocumentFragment();  // ← required pattern
+  const frag = new DocumentFragment(); 
 
   results.forEach((movie, idx) => {
-    const clone   = template.content.cloneNode(true);  // ← clone template
+    const clone   = template.content.cloneNode(true);  
     const item    = clone.querySelector('.movie-item');
     const titleEl = clone.querySelector('.title');
 
-    // XSS-safe highlighted title — no innerHTML, only textContent + DOM API
     titleEl.appendChild(buildHighlightedTitle(movie.title ?? 'Untitled', query));
 
     item.dataset.id    = movie.id;
@@ -118,17 +92,12 @@ function render(results, query) {
       loadDetail(movie.id);
     });
 
-    frag.appendChild(clone);  // ← append to fragment, not DOM
+    frag.appendChild(clone); 
   });
 
-  resultList.appendChild(frag);  // ← ONE DOM write
+  resultList.appendChild(frag);
 }
 
-// =============================================================
-//  Concurrent detail fetch — Promise.allSettled
-//  Three endpoints fire simultaneously.
-//  If one fails, the other two still render (resilience proof).
-// =============================================================
 async function loadDetail(movieId) {
   detail.innerHTML = '<p style="opacity:0.5;text-transform:uppercase;letter-spacing:2px;">Loading...</p>';
 
@@ -138,7 +107,6 @@ async function loadDetail(movieId) {
     `${BASE_URL}/movie/${movieId}/videos?api_key=${API_KEY}`,
   ];
 
-  // allSettled — never rejects; each result is {status, value} or {status, reason}
   const [detailRes, creditsRes, videosRes] = await Promise.allSettled(
     endpoints.map(url => fetch(url).then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); }))
   );
@@ -150,16 +118,10 @@ async function loadDetail(movieId) {
   renderDetail(movieDetail, credits, videos);
 }
 
-// =============================================================
-//  Render detail panel
-//  Each section renders independently — a null block simply
-//  shows a graceful "unavailable" message.
-// =============================================================
 function renderDetail(movie, credits, videos) {
   const panel = document.createElement('div');
   panel.style.cssText = 'padding:2rem; max-width:700px; width:100%; overflow-y:auto; max-height:100%;';
 
-  // --- Movie details block ---
   if (movie) {
     const genres = (movie.genres ?? []).map(g => g.name).join(', ') || 'N/A';
 
@@ -195,7 +157,6 @@ function renderDetail(movie, credits, videos) {
     panel.appendChild(err);
   }
 
-  // --- Credits block ---
   const creditsSection = document.createElement('div');
   creditsSection.style.marginBottom = '1.5rem';
 
@@ -231,7 +192,6 @@ function renderDetail(movie, credits, videos) {
 
   panel.appendChild(creditsSection);
 
-  // --- Videos block ---
   const videosSection = document.createElement('div');
 
   const videosLabel = document.createElement('p');
@@ -264,10 +224,7 @@ function renderDetail(movie, credits, videos) {
   panel.appendChild(videosSection);
   detail.replaceChildren(panel);
 }
-
-// =============================================================
-//  Keyboard navigation — ArrowUp, ArrowDown, Enter
-// =============================================================
+ 
 function handleKey(e) {
   const items = resultList.querySelectorAll('.movie-item');
   if (!items.length) return;
@@ -284,9 +241,6 @@ function handleKey(e) {
   }
 }
 
-// =============================================================
-//  Set active item (keyboard + click)
-// =============================================================
 function setActive(idx) {
   const items = resultList.querySelectorAll('.movie-item');
   items.forEach(el => el.classList.remove('active'));
@@ -297,11 +251,6 @@ function setActive(idx) {
   }
 }
 
-// =============================================================
-//  buildHighlightedTitle — XSS-safe DOM construction
-//  NEVER uses innerHTML. The query string is always set via
-//  textContent so it cannot be interpreted as HTML.
-// =============================================================
 function buildHighlightedTitle(title, query) {
   const container = document.createElement('span');
   const idx = title.toLowerCase().indexOf(query.toLowerCase());
@@ -324,9 +273,6 @@ function buildHighlightedTitle(title, query) {
   return container;
 }
 
-// =============================================================
-//  Helpers
-// =============================================================
 function setLoading(bool) {
   app.dataset.loading = bool;
 }
@@ -347,10 +293,6 @@ function showError(msg) {
   setLoading(false);
 }
 
-// =============================================================
-//  Boot — wait for DOM before touching it
-//  (script.js is in <head> so DOMContentLoaded is required)
-// =============================================================
 document.addEventListener('DOMContentLoaded', () => {
   app        = document.getElementById('app');
   input      = document.getElementById('search');
